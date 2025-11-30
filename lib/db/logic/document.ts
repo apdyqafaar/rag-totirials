@@ -42,7 +42,7 @@ export const saveMessages=async(messages:any):Promise<void>=>{
 }
 
 
-export const getMessages=async(conversationId:any):Promise<void[]>=>{
+export const getMessages=async(conversationId:string):Promise<void[]>=>{
    await connectDB()
    return await Message.find({conversationId}).sort({createsAt:-1})
 }

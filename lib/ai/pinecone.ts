@@ -2,6 +2,15 @@ import { Pinecone } from "@pinecone-database/pinecone";
 
 let pineconeCLient: Pinecone | null = null;
 
+export interface DocumentSource{
+  documentId:string,
+  documentTitle:string,
+  chunkId:string,
+  content:string,
+  similarity:number
+
+}
+
 // initialation pinecone
 export function getPineconeClient(): Pinecone {
   if (!pineconeCLient) {
@@ -65,12 +74,48 @@ export async function deleteVectors(documentId:string) {
   try {
     const index=getPineconeIndex()
     await index.deleteMany({
-     ids: documentId
+     documentId
     })
 
     console.log(`${documentId} vectors were deleted successfully`)
   } catch (error) {
     console.log(error)
+    throw error
+  }
+}
+
+
+
+// search similar vectors
+export async function searchSimilarVectors(queryEmbedding:number[], topK:number=5, filter?:Record<string, any>) {
+  try {
+    const index=getPineconeIndex()
+    const searchResult= await index.query({
+      vector:queryEmbedding,
+      topK,
+      includeMetadata:true,
+      filter
+    })
+
+    // console.log("Search result: ", searchResult)
+
+    const sources:DocumentSource[]=[]
+    for(const match of searchResult.matches || []){
+      if((!match.metadata) || !match.metadata.documentId) continue
+      sources.push({
+        documentId:match.metadata.documentId as string,
+        documentTitle:match.metadata.tittle as string,
+        chunkId:match.id!,
+        content:match.metadata.content as string,
+        similarity:match.score as number
+      })
+    }
+
+    console.log("Sources: ", sources)
+    return sources
+
+  } catch (error) {
+    console.log("Error searching similar vectors:", error)
     throw error
   }
 }

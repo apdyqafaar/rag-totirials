@@ -27,7 +27,7 @@ const DocumentSchema= new mongoose.Schema({
 const messageSchema=new mongoose.Schema({
     id:{type:String, required:true},
     conversationId:{type:String, required:true},
-    role:{type:String, enum:["user", "assistent"], required:true},
+    role:{type:String, enum:["user", "assistant"], required:true},
     content:{type:String, required:true},
     documentId:{type:String},
     context:{type:String}
